@@ -1,0 +1,22 @@
+# Online Document Sharing System — Apache Hardening
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct HTTP access to internal directories and sensitive files
+    RewriteRule ^(includes|database|\.git)(/|$) - [F,L,NC]
+    RewriteRule ^(\.env(\..*)?|schema\.sql|render\.yaml|Dockerfile|\.dockerignore|\.gitignore|README\.md)$ - [F,L,NC]
+</IfModule>
+
+<FilesMatch "^(\.env(\..*)?|schema\.sql|render\.yaml|Dockerfile|\.dockerignore|\.gitignore|composer\.(json|lock))$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+DirectoryIndex index.php login.php
